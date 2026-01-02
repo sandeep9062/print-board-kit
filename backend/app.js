@@ -1,0 +1,50 @@
+import express from "express";
+import dotenv from "dotenv";
+import cors from "cors";
+import path from "path";
+import { fileURLToPath } from "url";
+
+// Route Imports
+import orderRoutes from './routes/orderRoutes.js';
+import categoryRoutes from './routes/categoryRoutes.js';
+import addonRoutes from './routes/addonRoutes.js';
+import analyticsRoutes from './routes/analyticsRoutes.js';
+import errorHandler from "./middleware/errorHandler.js";
+
+dotenv.config();
+
+// Fix for __dirname in ES Modules (Required for static files)
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const app = express();
+
+// 1. Middleware
+app.use(cors({
+  origin: ['http://localhost:3000', 'http://localhost:3001'] // Allow dashboard origins
+}));
+app.use(express.json());
+app.use(express.urlencoded({ extended: true })); // Helps with form-data parsing
+
+// 2. Static Folder Setup
+// This allows you to view images at http://localhost:5001/uploads/your-image.jpg
+app.use('/uploads', express.static(path.join(__dirname, 'public/uploads')));
+
+// 3. API Routes
+app.use('/api/orders', orderRoutes);
+app.use('/api/categories', categoryRoutes);
+app.use('/api/addons', addonRoutes);
+app.use('/api/analytics', analyticsRoutes);
+
+// 4. Root Route
+app.get("/", (req, res) => {
+  res.send("SignageKit API is running correctly...");
+});
+
+// 5. Global Error Handler (Must be the very last middleware)
+app.use(errorHandler);
+
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () =>
+  console.log(`👍 Server running on port ${PORT}`)
+);
