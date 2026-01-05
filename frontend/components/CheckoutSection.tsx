@@ -7,56 +7,80 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
+import PaymentButton from './PaymentButton';
 import { useToast } from '@/hooks/use-toast';
 
 
 interface CheckoutSectionProps {
-  selectedKit: { id: string; name: string; signs: string[] };
-  selectedMaterialId: string;
+  cart: any[];
   addOnQuantities: { [key: string]: number };
   orderBumpSelections: { [key: string]: boolean };
   toggleOrderBump: (id: string) => void;
-  basePrice: number;
+  removeFromCart: (id: string) => void;
+  updateCartItemQuantity: (id: string, quantity: number) => void;
   addOnsTotal: number;
   orderBumpsTotal: number;
   grandTotal: number;
   materials: any[];
+  kits: any[];
   addOns: any[];
   orderBumps: any[];
 }
 
 export const CheckoutSection = ({
-  selectedKit,
-  selectedMaterialId,
+  cart,
   addOnQuantities,
   orderBumpSelections,
   toggleOrderBump,
-  basePrice,
+  removeFromCart,
+  updateCartItemQuantity,
   addOnsTotal,
   orderBumpsTotal,
   grandTotal,
   materials,
+  kits,
   addOns,
   orderBumps,
 }: CheckoutSectionProps) => {
   const [currentStep, setCurrentStep] = useState(1);
   const { toast } = useToast();
-  const selectedMaterial = materials.find(m => m.id === selectedMaterialId);
+  const [shippingForm, setShippingForm] = useState({
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+    address: '',
+    city: '',
+    pincode: '',
+  });
 
   const selectedAddOns = addOns.filter(addon => (addOnQuantities[addon.id] || 0) > 0);
+
+  // Check if shipping form is complete
+  const isShippingFormComplete = () => {
+    return (
+      shippingForm.firstName.trim() &&
+      shippingForm.lastName.trim() &&
+      shippingForm.email.trim() &&
+      shippingForm.phone.trim() &&
+      shippingForm.address.trim() &&
+      shippingForm.city.trim() &&
+      shippingForm.pincode.trim()
+    );
+  };
+
+  const handleShippingFormChange = (field: string, value: string) => {
+    setShippingForm(prev => ({
+      ...prev,
+      [field]: value
+    }));
+  };
 
   const steps = [
     { id: 1, name: 'Confirm Selection', icon: Package },
     { id: 2, name: 'Order Bumps', icon: Gift },
     { id: 3, name: 'Payment', icon: CreditCard },
   ];
-
-  const handlePlaceOrder = () => {
-    toast({
-      title: "Order Placed Successfully!",
-      description: "Thank you for your order. You will receive a confirmation email shortly.",
-    });
-  };
 
   return (
     <section id="checkout" className="py-20 bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50">
@@ -137,21 +161,114 @@ export const CheckoutSection = ({
                 </div>
                 
                 <div className="p-6 space-y-6">
-                  {/* Kit Info */}
-                  <div className="flex items-start gap-4 p-4 bg-muted rounded-xl">
-                    <div className="w-16 h-16 bg-primary/10 rounded-lg flex items-center justify-center flex-shrink-0">
-                      <Package className="w-8 h-8 text-primary" />
-                    </div>
-                    <div className="flex-1">
-                      <h4 className="font-semibold text-foreground">{selectedKit.name} Kit</h4>
-                      <p className="text-sm text-muted-foreground">
-                        {selectedMaterial?.name}
-                      </p>
-                      <p className="text-sm text-muted-foreground">
-                        {selectedKit.signs.length} signs included
-                      </p>
-                    </div>
-                    <p className="font-bold text-foreground">₹{basePrice.toFixed(0)}</p>
+                  {/* Cart Items */}
+                  <div className="space-y-4">
+                    <h4 className="font-medium text-foreground">Selected Kits</h4>
+                    {cart.map((item, index) => {
+                      const kit = kits.find(k => k.id === item.kitId);
+                      const material = materials.find(m => m.id === item.materialId);
+
+                      // Calculate base price and extra signs cost
+                      let basePrice = 0;
+                      switch (item.materialId) {
+                        case "sticker":
+                          basePrice = parseFloat(kit?.stickerkit_price || "0");
+                          break;
+                        case "standard":
+                          basePrice = parseFloat(kit?.standardkit_price || "0");
+                          break;
+                        case "premium":
+                          basePrice = parseFloat(kit?.premiumkit_price || "0");
+                          break;
+                        default:
+                          basePrice = parseFloat(kit?.standardkit_price || "0");
+                      }
+
+                      let extraSignsCost = 0;
+                      if (kit?.signs && Array.isArray(kit.signs)) {
+                        kit.signs.forEach((sign: { sign_text: string; stickerkit_price?: string | number; standardkit_price?: string | number; premiumkit_price?: string | number }) => {
+                          const signKey = sign.sign_text;
+                          const quantity = item.signQuantities[signKey] || 1;
+                          if (quantity > 1) {
+                            let signPrice = 0;
+                            switch (item.materialId) {
+                              case "sticker":
+                                signPrice = parseFloat(String(sign.stickerkit_price || "0"));
+                                break;
+                              case "standard":
+                                signPrice = parseFloat(String(sign.standardkit_price || "0"));
+                                break;
+                              case "premium":
+                                signPrice = parseFloat(String(sign.premiumkit_price || "0"));
+                                break;
+                              default:
+                                signPrice = parseFloat(String(sign.standardkit_price || "0"));
+                            }
+                            extraSignsCost += signPrice * (quantity - 1);
+                          }
+                        });
+                      }
+
+                      const totalItemPrice = (basePrice + extraSignsCost) * item.quantity;
+
+                      return (
+                        <div key={item.id} className="flex items-start gap-4 p-4 bg-muted rounded-xl">
+                          <div className="w-16 h-16 bg-primary/10 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <Package className="w-8 h-8 text-primary" />
+                          </div>
+                          <div className="flex-1">
+                            <div className="flex items-center justify-between mb-2">
+                              <h4 className="font-semibold text-foreground">{kit?.name || 'Unknown Kit'} Kit</h4>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => removeFromCart(item.id)}
+                                className="text-red-500 hover:text-red-700"
+                              >
+                                Remove
+                              </Button>
+                            </div>
+                            <p className="text-sm text-muted-foreground">
+                              {material?.name} • Quantity: {item.quantity}
+                            </p>
+                            <p className="text-sm text-muted-foreground">
+                              Base price: ₹{basePrice.toFixed(0)}
+                              {extraSignsCost > 0 && ` + Extra signs: ₹${extraSignsCost.toFixed(0)}`}
+                            </p>
+                            {/* Show sign quantities breakdown */}
+                            {kit?.signs && Object.keys(item.signQuantities).length > 0 && (
+                              <div className="mt-2 text-xs text-muted-foreground">
+                                {kit.signs
+                                  .filter((sign: { sign_text: string }) => item.signQuantities[sign.sign_text] > 1)
+                                  .map((sign: { sign_text: string }) => `${sign.sign_text}: ${item.signQuantities[sign.sign_text]}`)
+                                  .join(', ')}
+                              </div>
+                            )}
+                          </div>
+                          <div className="text-right">
+                            <p className="font-bold text-foreground">₹{totalItemPrice.toFixed(0)}</p>
+                            <div className="flex items-center gap-2 mt-1">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => updateCartItemQuantity(item.id, Math.max(1, item.quantity - 1))}
+                                disabled={item.quantity <= 1}
+                              >
+                                -
+                              </Button>
+                              <span className="text-sm font-medium">{item.quantity}</span>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => updateCartItemQuantity(item.id, item.quantity + 1)}
+                              >
+                                +
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
 
                   {/* Add-ons */}
@@ -177,8 +294,8 @@ export const CheckoutSection = ({
                   {/* Totals */}
                   <div className="pt-4 border-t border-border space-y-2">
                     <div className="flex justify-between text-muted-foreground">
-                      <span>Kit Price</span>
-                      <span>₹{basePrice.toFixed(0)}</span>
+                      <span>Kits Total</span>
+                      <span>₹{(cart.reduce((total, item) => total + (item.price * item.quantity), 0)).toFixed(0)}</span>
                     </div>
                     <div className="flex justify-between text-muted-foreground">
                       <span>Add-ons</span>
@@ -186,7 +303,7 @@ export const CheckoutSection = ({
                     </div>
                     <div className="flex justify-between text-lg font-bold text-foreground pt-2">
                       <span>Subtotal</span>
-                      <span>₹{(basePrice + addOnsTotal).toFixed(0)}</span>
+                      <span>₹{(cart.reduce((total, item) => total + (item.price * item.quantity), 0) + addOnsTotal).toFixed(0)}</span>
                     </div>
                   </div>
                 </div>
@@ -307,47 +424,77 @@ export const CheckoutSection = ({
                       <div className="grid grid-cols-2 gap-4">
                         <div>
                           <label className="text-sm font-medium text-foreground mb-2 block">
-                            First Name
+                            First Name *
                           </label>
-                          <Input placeholder="John" />
+                          <Input
+                            placeholder="John"
+                            value={shippingForm.firstName}
+                            onChange={(e) => handleShippingFormChange('firstName', e.target.value)}
+                          />
                         </div>
                         <div>
                           <label className="text-sm font-medium text-foreground mb-2 block">
-                            Last Name
+                            Last Name *
                           </label>
-                          <Input placeholder="Doe" />
+                          <Input
+                            placeholder="Doe"
+                            value={shippingForm.lastName}
+                            onChange={(e) => handleShippingFormChange('lastName', e.target.value)}
+                          />
                         </div>
                       </div>
                       <div>
                         <label className="text-sm font-medium text-foreground mb-2 block">
-                          Email
+                          Email *
                         </label>
-                        <Input type="email" placeholder="john@example.com" />
+                        <Input
+                          type="email"
+                          placeholder="john@example.com"
+                          value={shippingForm.email}
+                          onChange={(e) => handleShippingFormChange('email', e.target.value)}
+                        />
                       </div>
                       <div>
                         <label className="text-sm font-medium text-foreground mb-2 block">
-                          Phone
+                          Phone *
                         </label>
-                        <Input type="tel" placeholder="+91 98765 43210" />
+                        <Input
+                          type="tel"
+                          placeholder="+91 98765 43210"
+                          value={shippingForm.phone}
+                          onChange={(e) => handleShippingFormChange('phone', e.target.value)}
+                        />
                       </div>
                       <div>
                         <label className="text-sm font-medium text-foreground mb-2 block">
-                          Address
+                          Address *
                         </label>
-                        <Input placeholder="123 Main Street" />
+                        <Input
+                          placeholder="123 Main Street"
+                          value={shippingForm.address}
+                          onChange={(e) => handleShippingFormChange('address', e.target.value)}
+                        />
                       </div>
                       <div className="grid grid-cols-2 gap-4">
                         <div>
                           <label className="text-sm font-medium text-foreground mb-2 block">
-                            City
+                            City *
                           </label>
-                          <Input placeholder="Mumbai" />
+                          <Input
+                            placeholder="Mumbai"
+                            value={shippingForm.city}
+                            onChange={(e) => handleShippingFormChange('city', e.target.value)}
+                          />
                         </div>
                         <div>
                           <label className="text-sm font-medium text-foreground mb-2 block">
-                            PIN Code
+                            PIN Code *
                           </label>
-                          <Input placeholder="400001" />
+                          <Input
+                            placeholder="400001"
+                            value={shippingForm.pincode}
+                            onChange={(e) => handleShippingFormChange('pincode', e.target.value)}
+                          />
                         </div>
                       </div>
                     </div>
@@ -361,8 +508,8 @@ export const CheckoutSection = ({
                       </div>
                       <div className="p-6 space-y-3">
                         <div className="flex justify-between text-muted-foreground">
-                          <span>Kit Price</span>
-                          <span>₹{basePrice.toFixed(0)}</span>
+                          <span>Kits Total</span>
+                          <span>₹{(cart.reduce((total, item) => total + (item.price * item.quantity), 0)).toFixed(0)}</span>
                         </div>
                         <div className="flex justify-between text-muted-foreground">
                           <span>Add-ons</span>
@@ -407,18 +554,34 @@ export const CheckoutSection = ({
 
                     {/* Payment Buttons */}
                     <div className="space-y-3">
-                      <Button 
-                        variant="hero" 
-                        size="xl" 
-                        className="w-full"
-                        onClick={handlePlaceOrder}
-                      >
-                        <CreditCard className="w-5 h-5" />
-                        Pay with Card / UPI
-                      </Button>
-                      <Button 
-                        variant="outline" 
-                        size="lg" 
+                      <PaymentButton
+                        amount={grandTotal}
+                        orderData={{
+                          customerName: `${shippingForm.firstName} ${shippingForm.lastName}`,
+                          customerEmail: shippingForm.email,
+                          phone: shippingForm.phone,
+                          address: shippingForm.address,
+                          city: shippingForm.city,
+                          pincode: shippingForm.pincode,
+                          cart: cart,
+                          addOnQuantities: addOnQuantities,
+                          orderBumpSelections: orderBumpSelections,
+                        }}
+                        onValidation={() => {
+                          if (!isShippingFormComplete()) {
+                            toast({
+                              title: "Shipping Information Required",
+                              description: "Please fill in all shipping address fields before proceeding with payment.",
+                              variant: "destructive"
+                            });
+                            return false;
+                          }
+                          return true;
+                        }}
+                      />
+                      <Button
+                        variant="outline"
+                        size="lg"
                         className="w-full"
                         onClick={() => setCurrentStep(2)}
                       >

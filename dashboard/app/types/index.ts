@@ -2,9 +2,9 @@ export interface Sign {
   id: number;
   category_id: string;
   sign_text: string;
-  size: string;
-  base_price: number;
-  premium_surcharge: number;
+  stickerkit_price: number;
+  standardkit_price: number;
+  premiumkit_price: number;
   media: { type: string; url: string }[];
   is_active: boolean;
 }
@@ -13,8 +13,9 @@ export interface Category {
   id: string;
   name: string;
   industry: string;
-  basePrice: number;
-  premiumSurcharge: number;
+  stickerkit_price: number;
+  standardkit_price: number;
+  premiumkit_price: number;
   signs: Sign[];
   media: { type: string; url: string }[];
   isActive: boolean;
@@ -32,17 +33,22 @@ export interface CartItem {
 }
 
 export interface Order {
-  id: string;
+  id: number;
   orderId: string;
   customerName: string;
   email: string;
+  phone?: string;
+  address?: string;
+  city?: string;
+  pincode?: string;
   selectedCategory: string;
   material: 'Standard' | 'Premium';
   size: 'S' | 'M' | 'L' | 'XL';
   addons: { name: string; quantity: number }[];
   orderBumps: { heavyDutyTape: boolean; extraDoorHangers: boolean };
-  paymentMethod: 'Stripe' | 'UPI';
+  paymentMethod: 'Razorpay' | 'UPI';
   paymentStatus: 'Paid' | 'Pending' | 'Failed';
+  orderStatus: 'Pending' | 'In-Progress' | 'Shipped' | 'Delivered';
   totalAmount: number;
   createdAt: string;
 }
@@ -61,7 +67,7 @@ export interface Addon {
 }
 
 export interface AnalyticsData {
-  categorySales: { name: string; sales: number }[];
+  kitSales: { name: string; sales: number }[];
   sizeDemand: { size: string; views: number; selections: number }[];
   revenueByMonth: { month: string; revenue: number }[];
   paymentMethods: { method: string; count: number; percentage: number }[];

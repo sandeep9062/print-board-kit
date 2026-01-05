@@ -130,7 +130,9 @@ interface KitSelectorProps {
   setSelectedKitId: (id: string) => void;
   selectedMaterialId: string;
   setSelectedMaterialId: (id: string) => void;
-  basePrice: number;
+  signQuantities: { [key: string]: number };
+  updateSignQuantity: (signKey: string, quantity: number) => void;
+  addToCart: () => void;
   kits: any[];
   materials: any[];
 }
@@ -145,7 +147,9 @@ export const KitSelector = ({
   setSelectedKitId,
   selectedMaterialId,
   setSelectedMaterialId,
-  basePrice,
+  signQuantities,
+  updateSignQuantity,
+  addToCart,
   kits,
   materials,
 }: KitSelectorProps) => {
@@ -154,9 +158,6 @@ export const KitSelector = ({
     kits.findIndex((kit) => kit.id === selectedKitId) || 0;
   const selectedMaterial =
     materials.find((m) => m.id === selectedMaterialId) || materials[0];
-  const [signQuantities, setSignQuantities] = useState<Record<string, number>>(
-    {}
-  );
   const [selectedSign, setSelectedSign] = useState<any>(null);
   const [isSignModalOpen, setIsSignModalOpen] = useState(false);
 
@@ -186,12 +187,54 @@ export const KitSelector = ({
     }
   };
 
-  // Calculate the actual kit price based on selected material using backend prices
-  const kitPrice =
-    selectedMaterial.id === "premium"
-      ? parseFloat(selectedKit.base_price || "0") +
-        parseFloat(selectedKit.premium_surcharge || "0")
-      : parseFloat(selectedKit.base_price || "0");
+  // Calculate the actual kit price based on selected material and sign quantities
+  const kitPrice = selectedKit ? (() => {
+    // Base kit price
+    let basePrice = 0;
+    switch (selectedMaterial.id) {
+      case "sticker":
+        basePrice = parseFloat(selectedKit.stickerkit_price || "0");
+        break;
+      case "standard":
+        basePrice = parseFloat(selectedKit.standardkit_price || "0");
+        break;
+      case "premium":
+        basePrice = parseFloat(selectedKit.premiumkit_price || "0");
+        break;
+      default:
+        basePrice = parseFloat(selectedKit.standardkit_price || "0");
+    }
+
+    // Calculate additional cost for extra signs
+    let extraSignsCost = 0;
+    if (selectedKit.signs && Array.isArray(selectedKit.signs)) {
+      selectedKit.signs.forEach((sign: any) => {
+        const signKey = sign.sign_text;
+        const quantity = signQuantities[signKey] || 1;
+        if (quantity > 1) {
+          // Get the sign price for the selected material
+          let signPrice = 0;
+          switch (selectedMaterial.id) {
+            case "sticker":
+              signPrice = parseFloat(sign.stickerkit_price || "0");
+              break;
+            case "standard":
+              signPrice = parseFloat(sign.standardkit_price || "0");
+              break;
+            case "premium":
+              signPrice = parseFloat(sign.premiumkit_price || "0");
+              break;
+            default:
+              signPrice = parseFloat(sign.standardkit_price || "0");
+          }
+          // Add cost for extra signs (quantity - 1 because 1 is already included in base price)
+          extraSignsCost += signPrice * (quantity - 1);
+        }
+      });
+    }
+
+    return basePrice + extraSignsCost;
+  })() : 0;
 
   // Shuffle colors randomly for kits (memoized to prevent re-shuffling on quantity changes)
   const shuffledColors = useMemo(
@@ -216,7 +259,7 @@ export const KitSelector = ({
   return (
     <section
       id="kit-selector"
-      className="py-20 bg-gradient-to-br from-purple-50 via-blue-50 to-cyan-50"
+      className="py-20 bg-linear-to-br from-purple-50 via-blue-50 to-cyan-50"
     >
       <div className="container mx-auto px-4">
         {/* Section Header */}
@@ -242,7 +285,7 @@ export const KitSelector = ({
               <h3 className="font-semibold text-foreground mb-4 px-2">
                 Categories
               </h3>
-              <div className="space-y-1 max-h-[100px] md:max-h-[500px] overflow-y-auto scrollbar-hide">
+              <div className="space-y-1 max-h-25 md:max-h-125 overflow-y-auto scrollbar-hide">
                 {kits.map((kit, index) => {
                   const kitColor =
                     shuffledColors[index % shuffledColors.length];
@@ -285,7 +328,7 @@ export const KitSelector = ({
               >
                 {/* Kit Header */}
                 <div
-                  className={`bg-gradient-to-r ${
+                  className={`bg-linear-to-r ${
                     shuffledColors[selectedKitIndex % shuffledColors.length]
                       ?.gradient || "from-primary to-primary/80"
                   } p-6 text-primary-foreground`}
@@ -319,7 +362,7 @@ export const KitSelector = ({
                           (item: MediaItem, index: number) => (
                             <div
                               key={index}
-                              className="flex-[0_0_100%] min-w-0 relative h-[300px] md:h-[400px]"
+                              className="flex-[0_0_100%] min-w-0 relative h-75 md:h-100"
                             >
                               {item.type === "video" ? (
                                 <video
@@ -376,7 +419,7 @@ export const KitSelector = ({
                           <button
                             onClick={() => setSelectedMaterialId(material.id)}
                             className={cn(
-                              "w-full h-full text-left p-5 rounded-2xl border-2 transition-all flex flex-col justify-between min-h-[140px]",
+                              "w-full h-full text-left p-5 rounded-2xl border-2 transition-all flex flex-col justify-between min-h-35",
                               isSelected
                                 ? "border-accent bg-accent/5 shadow-lg shadow-accent/10 z-10"
                                 : "border-border bg-card hover:border-accent/40 hover:shadow-md"
@@ -452,18 +495,12 @@ export const KitSelector = ({
                             <div
                               className={`w-6 h-6 ${
                                 signColors[index % signColors.length]
-                              } rounded-full flex items-center justify-center flex-shrink-0`}
+                              } rounded-full flex items-center justify-center shrink-0`}
                             >
                               <Check className="w-4 h-4" />
                             </div>
                             <span className="text-sm text-foreground">
                               {sign.sign_text}
-
-                              {sign.size && (
-                                <p className="text-xs text-muted-foreground mt-1">
-                                  Size: {sign.size}
-                                </p>
-                              )}
                             </span>
                           </div>
                           <div className="flex items-center gap-2">
@@ -472,13 +509,7 @@ export const KitSelector = ({
                               size="sm"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                setSignQuantities((prev) => ({
-                                  ...prev,
-                                  [signKey]: Math.max(
-                                    1,
-                                    (prev[signKey] || 1) - 1
-                                  ),
-                                }));
+                                updateSignQuantity(signKey, Math.max(1, quantity - 1));
                               }}
                               disabled={quantity <= 1}
                               className="w-6 h-6 p-0"
@@ -493,15 +524,9 @@ export const KitSelector = ({
                               size="sm"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                setSignQuantities((prev) => ({
-                                  ...prev,
-                                  [signKey]: Math.min(
-                                    10,
-                                    (prev[signKey] || 1) + 1
-                                  ),
-                                }));
+                                updateSignQuantity(signKey, Math.min(100, quantity + 1));
                               }}
-                              disabled={quantity >= 10}
+                              disabled={quantity >= 100}
                               className="w-6 h-6 p-0"
                             >
                               <Plus className="w-3 h-3" />
@@ -528,11 +553,12 @@ export const KitSelector = ({
                   variant="accent"
                   size="lg"
                   onClick={() => {
+                    addToCart();
                     const element = document.getElementById("addons");
                     element?.scrollIntoView({ behavior: "smooth" });
                   }}
                 >
-                  Continue to Add-ons
+                  Add to Cart & Continue
                 </Button>
               </div>
             </div>
@@ -569,24 +595,26 @@ export const KitSelector = ({
                   </div>
                 )}
 
-                {selectedSign.size && (
+
+
+                {selectedSign.stickerkit_price && (
                   <div>
-                    <h3 className="font-semibold text-foreground mb-1">Size</h3>
-                    <p className="text-sm text-muted-foreground">{selectedSign.size}</p>
+                    <h3 className="font-semibold text-foreground mb-1">Sticker Price</h3>
+                    <p className="text-sm text-muted-foreground">₹{parseFloat(selectedSign.stickerkit_price).toFixed(2)}</p>
                   </div>
                 )}
 
-                {selectedSign.base_price && (
+                {selectedSign.standardkit_price && (
                   <div>
-                    <h3 className="font-semibold text-foreground mb-1">Base Price</h3>
-                    <p className="text-sm text-muted-foreground">₹{parseFloat(selectedSign.base_price).toFixed(2)}</p>
+                    <h3 className="font-semibold text-foreground mb-1">Standard Price</h3>
+                    <p className="text-sm text-muted-foreground">₹{parseFloat(selectedSign.standardkit_price).toFixed(2)}</p>
                   </div>
                 )}
 
-                {selectedSign.premium_surcharge && (
+                {selectedSign.premiumkit_price && (
                   <div>
-                    <h3 className="font-semibold text-foreground mb-1">Premium Surcharge</h3>
-                    <p className="text-sm text-muted-foreground">₹{parseFloat(selectedSign.premium_surcharge).toFixed(2)}</p>
+                    <h3 className="font-semibold text-foreground mb-1">Premium Price</h3>
+                    <p className="text-sm text-muted-foreground">₹{parseFloat(selectedSign.premiumkit_price).toFixed(2)}</p>
                   </div>
                 )}
 

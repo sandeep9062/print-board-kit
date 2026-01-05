@@ -12,7 +12,5 @@ const pool = new Pool({
   database: process.env.DB_DATABASE,
 });
 
-// Helper function to export
-export default {
-  query: (text, params) => pool.query(text, params),
-};
+// Export the pool directly
+export default pool;

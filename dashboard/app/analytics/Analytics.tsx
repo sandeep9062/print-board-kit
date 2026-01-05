@@ -48,8 +48,8 @@ export default function Analytics() {
   }
 
   const totalRevenue = analyticsData.revenueByMonth.reduce((sum, m) => sum + m.revenue, 0);
-  const totalSales = analyticsData.categorySales.reduce((sum, k) => sum + k.sales, 0);
-  const topCategory = analyticsData.categorySales.reduce((prev, current) =>
+  const totalSales = analyticsData.kitSales.reduce((sum, k) => sum + k.sales, 0);
+  const topCategory = analyticsData.kitSales.reduce((prev, current) =>
     prev.sales > current.sales ? prev : current
   );
 
@@ -215,7 +215,7 @@ export default function Analytics() {
             <div className="h-[400px]">
               <ResponsiveContainer width={400} height={400}>
                 <BarChart
-                  data={[...analyticsData.categorySales].sort((a, b) => b.sales - a.sales)}
+                  data={[...analyticsData.kitSales].sort((a, b) => b.sales - a.sales)}
                   layout="vertical"
                   margin={{ left: 80 }}
                 >

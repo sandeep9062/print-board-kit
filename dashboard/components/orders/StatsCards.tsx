@@ -12,7 +12,7 @@ export function StatsCards() {
 
   const totalRevenue = orders
     .filter(o => o.paymentStatus === 'Paid')
-    .reduce((sum, o) => sum + o.totalAmount, 0);
+    .reduce((sum, o) => sum + Number(o.totalAmount), 0);
 
   const totalOrders = orders.length;
   const paidOrders = orders.filter(o => o.paymentStatus === 'Paid').length;
@@ -35,7 +35,7 @@ export function StatsCards() {
     },
     {
       label: 'Success Rate',
-      value: `${((paidOrders / totalOrders) * 100).toFixed(0)}%`,
+      value: totalOrders > 0 ? `${((paidOrders / totalOrders) * 100).toFixed(0)}%` : '0%',
       icon: TrendingUp,
       change: '+2.1%',
       changeType: 'positive' as const,
@@ -44,7 +44,7 @@ export function StatsCards() {
       label: 'Premium Orders',
       value: premiumOrders.toString(),
       icon: Package,
-      change: `${((premiumOrders / totalOrders) * 100).toFixed(0)}%`,
+      change: totalOrders > 0 ? `${((premiumOrders / totalOrders) * 100).toFixed(0)}%` : '0%',
       changeType: 'neutral' as const,
     },
   ];

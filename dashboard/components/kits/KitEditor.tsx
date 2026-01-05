@@ -112,14 +112,18 @@ function CategoryCard({ category, onEdit, onDelete }: CategoryCardProps) {
         )}
 
 
-        <div className="grid grid-cols-2 gap-3 text-sm">
+        <div className="grid grid-cols-3 gap-3 text-sm">
           <div>
-            <p className="text-muted-foreground">Base Price</p>
-            <p className="font-semibold">₹{category.basePrice.toFixed(2)}</p>
+            <p className="text-muted-foreground">Sticker</p>
+            <p className="font-semibold">₹{category.stickerkit_price.toFixed(2)}</p>
+          </div>
+          <div>
+            <p className="text-muted-foreground">Standard</p>
+            <p className="font-semibold">₹{category.standardkit_price.toFixed(2)}</p>
           </div>
           <div>
             <p className="text-muted-foreground">Premium</p>
-            <p className="font-semibold">+₹{category.premiumSurcharge.toFixed(2)}</p>
+            <p className="font-semibold">₹{category.premiumkit_price.toFixed(2)}</p>
           </div>
         </div>
 
@@ -296,9 +300,9 @@ function CategoryEditForm({ category, onSave, onCancel }: CategoryEditFormProps)
         id: Date.now(), // temporary id for new signs
         category_id: category.id,
         sign_text: newSign.trim(),
-        size: "",
-        base_price: 4199.16,
-        premium_surcharge: 1260.00,
+        stickerkit_price: 50.16,
+        standardkit_price: 60.19,
+        premiumkit_price: 69.22,
         media: [],
         is_active: true,
       };
@@ -432,34 +436,47 @@ function CategoryEditForm({ category, onSave, onCancel }: CategoryEditFormProps)
             </div>
             <h3 className="font-semibold text-base">Pricing Configuration</h3>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="space-y-2">
-              <Label className="text-sm font-medium">Base Price (₹)</Label>
+              <Label className="text-sm font-medium">Sticker Kit Price (₹)</Label>
               <Input
                 type="number"
                 step="0.01"
-                value={formData.basePrice}
+                value={formData.stickerkit_price}
                 onChange={(e) =>
                   setFormData({
                     ...formData,
-                    basePrice: parseFloat(e.target.value) || 0,
+                    stickerkit_price: parseFloat(e.target.value) || 0,
                   })
                 }
                 className="h-11"
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-sm font-medium">
-                Premium Surcharge (₹)
-              </Label>
+              <Label className="text-sm font-medium">Standard Kit Price (₹)</Label>
               <Input
                 type="number"
                 step="0.01"
-                value={formData.premiumSurcharge}
+                value={formData.standardkit_price}
                 onChange={(e) =>
                   setFormData({
                     ...formData,
-                    premiumSurcharge: parseFloat(e.target.value) || 0,
+                    standardkit_price: parseFloat(e.target.value) || 0,
+                  })
+                }
+                className="h-11"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Premium Kit Price (₹)</Label>
+              <Input
+                type="number"
+                step="0.01"
+                value={formData.premiumkit_price}
+                onChange={(e) =>
+                  setFormData({
+                    ...formData,
+                    premiumkit_price: parseFloat(e.target.value) || 0,
                   })
                 }
                 className="h-11"
@@ -502,7 +519,7 @@ function CategoryEditForm({ category, onSave, onCancel }: CategoryEditFormProps)
                   </Button>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   <div className="space-y-2">
                     <Label className="text-xs font-medium text-gray-600">Sign Text</Label>
                     <Input
@@ -517,29 +534,17 @@ function CategoryEditForm({ category, onSave, onCancel }: CategoryEditFormProps)
                     />
                   </div>
 
-                  <div className="space-y-2">
-                    <Label className="text-xs font-medium text-gray-600">Size</Label>
-                    <Input
-                      value={sign.size || ''}
-                      onChange={(e) => {
-                        const newSigns = [...formData.signs];
-                        newSigns[idx] = { ...newSigns[idx], size: e.target.value };
-                        setFormData({ ...formData, signs: newSigns });
-                      }}
-                      className="h-9"
-                      placeholder="e.g., 5*7"
-                    />
-                  </div>
+
 
                   <div className="space-y-2">
-                    <Label className="text-xs font-medium text-gray-600">Base Price (₹)</Label>
+                    <Label className="text-xs font-medium text-gray-600">Sticker Price (₹)</Label>
                     <Input
                       type="number"
                       step="0.01"
-                      value={sign.base_price || ''}
+                      value={sign.stickerkit_price || ''}
                       onChange={(e) => {
                         const newSigns = [...formData.signs];
-                        newSigns[idx] = { ...newSigns[idx], base_price: parseFloat(e.target.value) || 0 };
+                        newSigns[idx] = { ...newSigns[idx], stickerkit_price: parseFloat(e.target.value) || 0 };
                         setFormData({ ...formData, signs: newSigns });
                       }}
                       className="h-9"
@@ -548,14 +553,30 @@ function CategoryEditForm({ category, onSave, onCancel }: CategoryEditFormProps)
                   </div>
 
                   <div className="space-y-2">
-                    <Label className="text-xs font-medium text-gray-600">Premium Surcharge (₹)</Label>
+                    <Label className="text-xs font-medium text-gray-600">Standard Price (₹)</Label>
                     <Input
                       type="number"
                       step="0.01"
-                      value={sign.premium_surcharge || ''}
+                      value={sign.standardkit_price || ''}
                       onChange={(e) => {
                         const newSigns = [...formData.signs];
-                        newSigns[idx] = { ...newSigns[idx], premium_surcharge: parseFloat(e.target.value) || 0 };
+                        newSigns[idx] = { ...newSigns[idx], standardkit_price: parseFloat(e.target.value) || 0 };
+                        setFormData({ ...formData, signs: newSigns });
+                      }}
+                      className="h-9"
+                      placeholder="0.00"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-xs font-medium text-gray-600">Premium Price (₹)</Label>
+                    <Input
+                      type="number"
+                      step="0.01"
+                      value={sign.premiumkit_price || ''}
+                      onChange={(e) => {
+                        const newSigns = [...formData.signs];
+                        newSigns[idx] = { ...newSigns[idx], premiumkit_price: parseFloat(e.target.value) || 0 };
                         setFormData({ ...formData, signs: newSigns });
                       }}
                       className="h-9"

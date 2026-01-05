@@ -11,6 +11,12 @@ const router = express.Router();
 router.get("/", addonController.getAllAddons);
 
 /**
+ * @route   GET /api/addons/order-bumps
+ * @desc    Get order bumps (addons with type='bump')
+ */
+router.get("/order-bumps", addonController.getOrderBumps);
+
+/**
  * @route   GET /api/addons/:id
  * @desc    Get a single addon by ID
  */

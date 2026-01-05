@@ -7,8 +7,9 @@ interface CategoryApiResponse {
     id: string;
     name: string;
     industry?: string;
-    base_price?: string | number;
-    premium_surcharge?: string | number;
+    stickerkit_price?: string | number;
+    standardkit_price?: string | number;
+    premiumkit_price?: string | number;
     signs?: string[];
     media?: Array<{ type: string; url: string }>;
     is_active?: boolean;
@@ -34,15 +35,17 @@ export const categoriesApi = createApi({
           id: cat.id,
           name: cat.name,
           industry: cat.industry || cat.name,
-          basePrice: parseFloat(String(cat.base_price || 0)) || 4199.16,
-          premiumSurcharge: parseFloat(String(cat.premium_surcharge || 0)) || 1260.00,
+          stickerkit_price: parseFloat(String(cat.stickerkit_price || 0)) || 1400.16,
+          standardkit_price: parseFloat(String(cat.standardkit_price || 0)) || 1680.19,
+          premiumkit_price: parseFloat(String(cat.premiumkit_price || 0)) || 1932.22,
           signs: Array.isArray(cat.signs) ? cat.signs.map((sign: any) => ({
             id: sign.id,
             category_id: sign.category_id,
             sign_text: sign.sign_text,
             size: sign.size || '',
-            base_price: parseFloat(String(sign.base_price || 0)) || 4199.16,
-            premium_surcharge: parseFloat(String(sign.premium_surcharge || 0)) || 1260.00,
+            stickerkit_price: parseFloat(String(sign.stickerkit_price || 0)) || 50.16,
+            standardkit_price: parseFloat(String(sign.standardkit_price || 0)) || 60.19,
+            premiumkit_price: parseFloat(String(sign.premiumkit_price || 0)) || 69.22,
             media: Array.isArray(sign.media) ? sign.media : [],
             is_active: sign.is_active !== undefined ? sign.is_active : true
           })) : [],
@@ -60,15 +63,17 @@ export const categoriesApi = createApi({
           id: cat.id,
           name: cat.name,
           industry: cat.industry || cat.name,
-          basePrice: parseFloat(String(cat.base_price || 0)) || 4199.16,
-          premiumSurcharge: parseFloat(String(cat.premium_surcharge || 0)) || 1260.00,
+          stickerkit_price: parseFloat(String(cat.stickerkit_price || 0)) || 1400.16,
+          standardkit_price: parseFloat(String(cat.standardkit_price || 0)) || 1680.19,
+          premiumkit_price: parseFloat(String(cat.premiumkit_price || 0)) || 1932.22,
           signs: Array.isArray(cat.signs) ? cat.signs.map((sign: any) => ({
             id: sign.id,
             category_id: sign.category_id,
             sign_text: sign.sign_text,
             size: sign.size || '',
-            base_price: parseFloat(String(sign.base_price || 0)) || 4199.16,
-            premium_surcharge: parseFloat(String(sign.premium_surcharge || 0)) || 1260.00,
+            stickerkit_price: parseFloat(String(sign.stickerkit_price || 0)) || 50.16,
+            standardkit_price: parseFloat(String(sign.standardkit_price || 0)) || 60.19,
+            premiumkit_price: parseFloat(String(sign.premiumkit_price || 0)) || 69.22,
             media: Array.isArray(sign.media) ? sign.media : [],
             is_active: sign.is_active !== undefined ? sign.is_active : true
           })) : [],
@@ -88,8 +93,9 @@ export const categoriesApi = createApi({
           icon: category.industry.toLowerCase(),
           description: `${category.industry} signage category`,
           media: category.media,
-          base_price: category.basePrice,
-          premium_surcharge: category.premiumSurcharge,
+          stickerkit_price: category.stickerkit_price,
+          standardkit_price: category.standardkit_price,
+          premiumkit_price: category.premiumkit_price,
           is_active: category.isActive
         },
       }),
@@ -107,8 +113,9 @@ export const categoriesApi = createApi({
           description: `${category.industry} signage category`,
           media: category.media,
           signs: category.signs,
-          base_price: category.basePrice,
-          premium_surcharge: category.premiumSurcharge,
+          stickerkit_price: category.stickerkit_price,
+          standardkit_price: category.standardkit_price,
+          premiumkit_price: category.premiumkit_price,
           is_active: category.isActive
         },
       }),

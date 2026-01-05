@@ -8,8 +8,9 @@ CREATE TABLE IF NOT EXISTS categories (
     icon VARCHAR(100),
     description TEXT,
     media JSONB DEFAULT '[]'::jsonb,
-    base_price DECIMAL(10, 2) DEFAULT 1400.16,
-    premium_surcharge DECIMAL(10, 2) DEFAULT 120.00,
+    stickerkit_price DECIMAL(10, 2) DEFAULT 1400.16,
+    standardkit_price DECIMAL(10, 2) DEFAULT 1680.19,
+    premiumkit_price DECIMAL(10, 2) DEFAULT 1932.22,
     is_active BOOLEAN DEFAULT TRUE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
@@ -20,9 +21,9 @@ CREATE TABLE IF NOT EXISTS category_signs (
     id SERIAL PRIMARY KEY,
     category_id VARCHAR(100) REFERENCES categories(id) ON DELETE CASCADE,
     sign_text TEXT NOT NULL,
-    size VARCHAR(50),
-    base_price DECIMAL(10, 2) DEFAULT 50.16,
-    premium_surcharge DECIMAL(10, 2) DEFAULT 12.00,
+    stickerkit_price DECIMAL(10, 2) DEFAULT 50.16,
+    standardkit_price DECIMAL(10, 2) DEFAULT 60.19,
+    premiumkit_price DECIMAL(10, 2) DEFAULT 69.22,
     media JSONB DEFAULT '[]'::jsonb,
     is_active BOOLEAN DEFAULT TRUE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
@@ -39,6 +40,37 @@ CREATE TABLE IF NOT EXISTS addons (
     stockStatus VARCHAR(20) DEFAULT 'in_stock' CHECK (stockStatus IN ('in_stock', 'medium', 'low_stock')),
     isActive BOOLEAN DEFAULT TRUE,
     media JSONB DEFAULT '[]'::jsonb,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Orders table for storing customer orders
+CREATE TABLE IF NOT EXISTS orders (
+    id SERIAL PRIMARY KEY,
+    customer_name VARCHAR(255) NOT NULL,
+    customer_email VARCHAR(255) NOT NULL,
+    phone VARCHAR(20),
+    address TEXT,
+    city VARCHAR(100),
+    pincode VARCHAR(10),
+    total_amount DECIMAL(10, 2) NOT NULL,
+    status VARCHAR(50) DEFAULT 'pending' CHECK (status IN ('pending', 'completed', 'cancelled', 'refunded')),
+    order_status VARCHAR(50) DEFAULT 'Pending' CHECK (order_status IN ('Pending', 'In-Progress', 'Shipped', 'Delivered')),
+    order_data JSONB DEFAULT '{}'::jsonb,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Payments table for storing payment information
+CREATE TABLE IF NOT EXISTS payments (
+    id SERIAL PRIMARY KEY,
+    order_id INTEGER REFERENCES orders(id) ON DELETE CASCADE,
+    razorpay_order_id VARCHAR(255),
+    razorpay_payment_id VARCHAR(255),
+    razorpay_signature VARCHAR(500),
+    amount DECIMAL(10, 2) NOT NULL,
+    payment_status VARCHAR(50) DEFAULT 'initiated' CHECK (payment_status IN ('initiated', 'success', 'failed', 'cancelled')),
+    payment_method VARCHAR(50) DEFAULT 'razorpay',
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
@@ -94,12 +126,23 @@ ALTER TABLE addons ADD COLUMN IF NOT EXISTS media JSONB DEFAULT '[]'::jsonb;
 ALTER TABLE addons ADD COLUMN IF NOT EXISTS stockStatus VARCHAR(20) DEFAULT 'in_stock' CHECK (stockStatus IN ('in_stock', 'medium', 'low_stock'));
 
 -- Add new columns to category_signs if they don't exist
-ALTER TABLE category_signs ADD COLUMN IF NOT EXISTS size VARCHAR(50);
-ALTER TABLE category_signs ADD COLUMN IF NOT EXISTS base_price DECIMAL(10, 2) DEFAULT 4199.16;
-ALTER TABLE category_signs ADD COLUMN IF NOT EXISTS premium_surcharge DECIMAL(10, 2) DEFAULT 1260.00;
+ALTER TABLE category_signs ADD COLUMN IF NOT EXISTS stickerkit_price DECIMAL(10, 2) DEFAULT 50.16;
+ALTER TABLE category_signs ADD COLUMN IF NOT EXISTS standardkit_price DECIMAL(10, 2) DEFAULT 60.19;
+ALTER TABLE category_signs ADD COLUMN IF NOT EXISTS premiumkit_price DECIMAL(10, 2) DEFAULT 69.22;
 ALTER TABLE category_signs ADD COLUMN IF NOT EXISTS media JSONB DEFAULT '[]'::jsonb;
 ALTER TABLE category_signs ADD COLUMN IF NOT EXISTS is_active BOOLEAN DEFAULT TRUE;
 ALTER TABLE category_signs ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP;
+
+-- Add new price columns to categories if they don't exist
+ALTER TABLE categories ADD COLUMN IF NOT EXISTS stickerkit_price DECIMAL(10, 2) DEFAULT 1400.16;
+ALTER TABLE categories ADD COLUMN IF NOT EXISTS standardkit_price DECIMAL(10, 2) DEFAULT 1680.19;
+ALTER TABLE categories ADD COLUMN IF NOT EXISTS premiumkit_price DECIMAL(10, 2) DEFAULT 1932.22;
+
+-- Add updated_at column to orders if it doesn't exist
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP;
+
+-- Add order_status column to orders if it doesn't exist
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS order_status VARCHAR(50) DEFAULT 'Pending' CHECK (order_status IN ('Pending', 'In-Progress', 'Shipped', 'Delivered'));
 
 -- Create updated_at triggers for tables that have updated_at column
 DROP TRIGGER IF EXISTS update_addons_updated_at ON addons;
@@ -113,3 +156,17 @@ CREATE TRIGGER update_categories_updated_at BEFORE UPDATE ON categories
 DROP TRIGGER IF EXISTS update_category_signs_updated_at ON category_signs;
 CREATE TRIGGER update_category_signs_updated_at BEFORE UPDATE ON category_signs
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+DROP TRIGGER IF EXISTS update_orders_updated_at ON orders;
+CREATE TRIGGER update_orders_updated_at BEFORE UPDATE ON orders
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+DROP TRIGGER IF EXISTS update_payments_updated_at ON payments;
+CREATE TRIGGER update_payments_updated_at BEFORE UPDATE ON payments
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- Drop deprecated columns (migration for existing databases)
+ALTER TABLE categories DROP COLUMN IF EXISTS base_price;
+ALTER TABLE categories DROP COLUMN IF EXISTS premium_surcharge;
+ALTER TABLE category_signs DROP COLUMN IF EXISTS base_price;
+ALTER TABLE category_signs DROP COLUMN IF EXISTS premium_surcharge;

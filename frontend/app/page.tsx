@@ -14,12 +14,18 @@ export default function Home() {
     setSelectedKitId,
     selectedMaterialId,
     setSelectedMaterialId,
+    signQuantities,
+    updateSignQuantity,
     addOnQuantities,
     updateAddOnQuantity,
     orderBumpSelections,
     toggleOrderBump,
+    cart,
+    addToCart,
+    removeFromCart,
+    updateCartItemQuantity,
     selectedKit,
-    basePrice,
+    cartTotal,
     addOnsTotal,
     orderBumpsTotal,
     grandTotal,
@@ -73,7 +79,9 @@ export default function Home() {
           setSelectedKitId={setSelectedKitId}
           selectedMaterialId={selectedMaterialId}
           setSelectedMaterialId={setSelectedMaterialId}
-          basePrice={basePrice}
+          signQuantities={signQuantities}
+          updateSignQuantity={updateSignQuantity}
+          addToCart={addToCart}
           kits={kits}
           materials={materials}
         />
@@ -87,16 +95,17 @@ export default function Home() {
 
         {/* Checkout Section */}
         <CheckoutSection
-          selectedKit={selectedKit}
-          selectedMaterialId={selectedMaterialId}
+          cart={cart}
           addOnQuantities={addOnQuantities}
           orderBumpSelections={orderBumpSelections}
           toggleOrderBump={toggleOrderBump}
-          basePrice={basePrice}
+          removeFromCart={removeFromCart}
+          updateCartItemQuantity={updateCartItemQuantity}
           addOnsTotal={addOnsTotal}
           orderBumpsTotal={orderBumpsTotal}
           grandTotal={grandTotal}
           materials={materials}
+          kits={kits}
           addOns={addOns}
           orderBumps={orderBumps}
         />

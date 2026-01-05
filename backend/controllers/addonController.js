@@ -177,7 +177,45 @@ const addonController = {
     }
   },
 
-  // 5. Delete Addon
+  // 5. Get Order Bumps (addons with type='bump')
+  getOrderBumps: async (req, res, next) => {
+    try {
+      const query = `
+        SELECT
+          id,
+          name,
+          price
+        FROM addons
+        WHERE type = 'bump' AND isactive = true
+        ORDER BY created_at DESC;
+      `;
+      const result = await db.query(query);
+
+      // Map the data to match frontend expected format
+      const orderBumps = result.rows.map(addon => {
+        let id = '';
+        if (addon.name === 'Heavy Duty Tape') {
+          id = 'heavyDutyTape';
+        } else if (addon.name === 'Extra Door Hangers') {
+          id = 'extraDoorHangers';
+        } else {
+          // Fallback for other names: convert to camelCase
+          id = addon.name.toLowerCase().replace(/\s+/g, '').replace(/([a-z])([A-Z])/g, '$1$2');
+        }
+        return {
+          id,
+          name: addon.name,
+          price: parseFloat(addon.price)
+        };
+      });
+
+      res.status(200).json(orderBumps);
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  // 6. Delete Addon
   deleteAddon: async (req, res, next) => {
     try {
       const { id } = req.params;

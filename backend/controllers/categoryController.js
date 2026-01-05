@@ -23,8 +23,9 @@ const categoryController = {
                    'category_id', s.category_id,
                    'sign_text', s.sign_text,
                    'size', s.size,
-                   'base_price', s.base_price,
-                   'premium_surcharge', s.premium_surcharge,
+                   'stickerkit_price', s.stickerkit_price,
+                   'standardkit_price', s.standardkit_price,
+                   'premiumkit_price', s.premiumkit_price,
                    'media', s.media,
                    'is_active', s.is_active
                  )
@@ -55,8 +56,9 @@ const categoryController = {
                    'category_id', s.category_id,
                    'sign_text', s.sign_text,
                    'size', s.size,
-                   'base_price', s.base_price,
-                   'premium_surcharge', s.premium_surcharge,
+                   'stickerkit_price', s.stickerkit_price,
+                   'standardkit_price', s.standardkit_price,
+                   'premiumkit_price', s.premiumkit_price,
                    'media', s.media,
                    'is_active', s.is_active
                  )
@@ -84,9 +86,10 @@ const categoryController = {
       icon,
       description,
       media,
+      stickerkit_price,
+      standardkit_price,
+      premiumkit_price,
       signs,
-      base_price,
-      premium_surcharge,
       is_active,
     } = req.body;
 
@@ -131,8 +134,8 @@ const categoryController = {
 
       // Create the category
       const categoryQuery = `
-        INSERT INTO categories (id, name, industry, icon, description, media, base_price, premium_surcharge, is_active)
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *;
+        INSERT INTO categories (id, name, industry, icon, description, media, stickerkit_price, standardkit_price, premiumkit_price, is_active)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING *;
       `;
       const categoryResult = await client.query(categoryQuery, [
         id,
@@ -141,8 +144,9 @@ const categoryController = {
         icon,
         description,
         JSON.stringify(mediaData),
-        base_price || 4199.16,
-        premium_surcharge || 1260.00,
+        stickerkit_price || 1400.16,
+        standardkit_price || 1680.19,
+        premiumkit_price || 1932.22,
         is_active !== undefined ? is_active : true,
       ]);
 
@@ -150,15 +154,16 @@ const categoryController = {
       if (signsData && signsData.length > 0) {
         for (const sign of signsData) {
           const signQuery = `
-            INSERT INTO category_signs (category_id, sign_text, size, base_price, premium_surcharge, media, is_active)
-            VALUES ($1, $2, $3, $4, $5, $6, $7);
+            INSERT INTO category_signs (category_id, sign_text, size, stickerkit_price, standardkit_price, premiumkit_price, media, is_active)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8);
           `;
           await client.query(signQuery, [
             id,
             sign.sign_text || sign,
             sign.size,
-            sign.base_price || 4199.16,
-            sign.premium_surcharge || 1260.00,
+            sign.stickerkit_price || 50.16,
+            sign.standardkit_price || 60.19,
+            sign.premiumkit_price || 69.22,
             JSON.stringify(sign.media || []),
             sign.is_active !== undefined ? sign.is_active : true,
           ]);
@@ -179,18 +184,19 @@ const categoryController = {
 
   // 4. Add a single sign to an existing category
   addSignToCategory: async (req, res, next) => {
-    const { category_id, sign_text, size, base_price, premium_surcharge, media, is_active } = req.body;
+    const { category_id, sign_text, size, stickerkit_price, standardkit_price, premiumkit_price, media, is_active } = req.body;
     try {
       const query = `
-        INSERT INTO category_signs (category_id, sign_text, size, base_price, premium_surcharge, media, is_active)
-        VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *;
+        INSERT INTO category_signs (category_id, sign_text, size, stickerkit_price, standardkit_price, premiumkit_price, media, is_active)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *;
       `;
       const result = await pool.query(query, [
         category_id,
         sign_text,
         size,
-        base_price || 4199.16,
-        premium_surcharge || 1260.00,
+        stickerkit_price || 50.16,
+        standardkit_price || 60.19,
+        premiumkit_price || 69.22,
         JSON.stringify(media || []),
         is_active !== undefined ? is_active : true,
       ]);
@@ -209,8 +215,9 @@ const categoryController = {
       icon,
       description,
       media,
-      base_price,
-      premium_surcharge,
+      stickerkit_price,
+      standardkit_price,
+      premiumkit_price,
       is_active,
     } = req.body;
 
@@ -239,7 +246,7 @@ const categoryController = {
     try {
       const query = `
         UPDATE categories
-        SET name = $2, industry = $3, icon = $4, description = $5, media = $6, base_price = $7, premium_surcharge = $8, is_active = $9
+        SET name = $2, industry = $3, icon = $4, description = $5, media = $6, stickerkit_price = $7, standardkit_price = $8, premiumkit_price = $9, is_active = $10
         WHERE id = $1
         RETURNING *;
       `;
@@ -250,8 +257,9 @@ const categoryController = {
         icon,
         description,
         JSON.stringify(mediaData),
-        parseFloat(base_price) || 4199.16,
-        parseFloat(premium_surcharge) || 1260.00,
+        parseFloat(stickerkit_price) || 1400.16,
+        parseFloat(standardkit_price) || 1680.19,
+        parseFloat(premiumkit_price) || 1932.22,
         is_active,
       ]);
 
@@ -296,15 +304,16 @@ const categoryController = {
       if (signs && signs.length > 0) {
         for (const sign of signs) {
           const signQuery = `
-            INSERT INTO category_signs (category_id, sign_text, size, base_price, premium_surcharge, media, is_active)
-            VALUES ($1, $2, $3, $4, $5, $6, $7);
+            INSERT INTO category_signs (category_id, sign_text, size, stickerkit_price, standardkit_price, premiumkit_price, media, is_active)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8);
           `;
           await pool.query(signQuery, [
             id,
             sign.sign_text || sign,
             sign.size,
-            sign.base_price || 4199.16,
-            sign.premium_surcharge || 1260.00,
+            sign.stickerkit_price || 50.16,
+            sign.standardkit_price || 60.19,
+            sign.premiumkit_price || 69.22,
             JSON.stringify(sign.media || []),
             sign.is_active !== undefined ? sign.is_active : true,
           ]);

@@ -9,6 +9,7 @@ import orderRoutes from './routes/orderRoutes.js';
 import categoryRoutes from './routes/categoryRoutes.js';
 import addonRoutes from './routes/addonRoutes.js';
 import analyticsRoutes from './routes/analyticsRoutes.js';
+import paymentRoutes from './routes/payment.js';
 import errorHandler from "./middleware/errorHandler.js";
 
 dotenv.config();
@@ -35,6 +36,7 @@ app.use('/api/orders', orderRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/addons', addonRoutes);
 app.use('/api/analytics', analyticsRoutes);
+app.use('/api', paymentRoutes);
 
 // 4. Root Route
 app.get("/", (req, res) => {

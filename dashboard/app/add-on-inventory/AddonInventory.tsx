@@ -7,6 +7,7 @@ import {
   useGetAddonsQuery,
   useUpdateAddonMutation,
   useCreateAddonMutation,
+  useDeleteAddonMutation,
 } from "@/app/features/addons/addonsApi";
 import { Addon } from "@/app/types";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -29,7 +30,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Pencil, Plus, Package, AlertTriangle, Zap, X, Image as ImageIcon } from "lucide-react";
+import { Pencil, Plus, Package, AlertTriangle, Zap, X, Image as ImageIcon, Wrench, Target, CheckCircle, XCircle, Play, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 export default function AddonInventory() {
@@ -39,6 +40,7 @@ export default function AddonInventory() {
 
   const [updateAddon] = useUpdateAddonMutation();
   const [createAddon] = useCreateAddonMutation();
+  const [deleteAddon] = useDeleteAddonMutation();
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
 
   const universalAddons = addons.filter((a) => a.type === "universal");
@@ -63,6 +65,18 @@ export default function AddonInventory() {
     } catch (error) {
       toast.error("Failed to create addon");
       console.error("Create addon error:", error);
+    }
+  };
+
+  const handleDeleteAddon = async (addonId: number, addonName: string) => {
+    if (window.confirm(`Are you sure you want to delete "${addonName}"? This action cannot be undone.`)) {
+      try {
+        await deleteAddon(addonId).unwrap();
+        toast.success(`${addonName} deleted successfully`);
+      } catch (error) {
+        toast.error("Failed to delete addon");
+        console.error("Delete addon error:", error);
+      }
     }
   };
 
@@ -191,6 +205,7 @@ export default function AddonInventory() {
                     key={addon.id}
                     addon={addon}
                     onUpdate={handleUpdateAddon}
+                    onDelete={handleDeleteAddon}
                   />
                 ))}
               </TableBody>
@@ -228,6 +243,7 @@ export default function AddonInventory() {
                     key={addon.id}
                     addon={addon}
                     onUpdate={handleUpdateAddon}
+                    onDelete={handleDeleteAddon}
                   />
                 ))}
               </TableBody>
@@ -427,8 +443,8 @@ function AddProductForm({ onSubmit, onSuccess }: AddProductFormProps) {
             <Label className="text-sm font-medium">Select Product Type</Label>
             <div className="grid grid-cols-2 gap-2">
               {[
-                { value: 'universal', label: 'Universal Add-on', icon: '🛠️', desc: 'Available for all signage kits' },
-                { value: 'bump', label: 'Order Bump', icon: '🎯', desc: 'Upsell product for checkout' },
+                { value: 'universal', label: 'Universal Add-on', icon: Wrench, desc: 'Available for all signage kits' },
+                { value: 'bump', label: 'Order Bump', icon: Target, desc: 'Upsell product for checkout' },
               ].map((type) => (
                 <button
                   key={type.value}
@@ -441,7 +457,7 @@ function AddProductForm({ onSubmit, onSuccess }: AddProductFormProps) {
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <span className="text-2xl">{type.icon}</span>
+                    <type.icon className="w-6 h-6 text-current" />
                     <div className="text-left">
                       <div className={`font-medium ${formData.type === type.value ? 'text-blue-900' : 'text-gray-900'}`}>
                         {type.label}
@@ -492,8 +508,8 @@ function AddProductForm({ onSubmit, onSuccess }: AddProductFormProps) {
             <Label className="text-sm font-medium">Product Status</Label>
             <div className="flex gap-2">
               {[
-                { value: true, label: 'Active', icon: '🟢', desc: 'Available for purchase' },
-                { value: false, label: 'Inactive', icon: '🔴', desc: 'Hidden from store' },
+                { value: true, label: 'Active', icon: CheckCircle, desc: 'Available for purchase' },
+                { value: false, label: 'Inactive', icon: XCircle, desc: 'Hidden from store' },
               ].map((status) => (
                 <button
                   key={status.value.toString()}
@@ -506,7 +522,7 @@ function AddProductForm({ onSubmit, onSuccess }: AddProductFormProps) {
                   }`}
                 >
                   <div className="flex items-center gap-2">
-                    <span className="text-lg">{status.icon}</span>
+                    <status.icon className="w-5 h-5 text-current" />
                     <div className="text-left">
                       <div className={`font-medium ${formData.isActive === status.value ? 'text-blue-900' : 'text-gray-900'}`}>
                         {status.label}
@@ -662,9 +678,10 @@ function AddProductForm({ onSubmit, onSuccess }: AddProductFormProps) {
 interface AddonRowProps {
   addon: Addon;
   onUpdate: (addon: Addon, onSuccess?: () => void) => void;
+  onDelete?: (addonId: number, addonName: string) => void;
 }
 
-function AddonRow({ addon, onUpdate }: AddonRowProps) {
+function AddonRow({ addon, onUpdate, onDelete }: AddonRowProps) {
   const [formData, setFormData] = useState({
     ...addon,
     isActive: addon.isActive ?? true, // Default to true if undefined/null
@@ -799,7 +816,7 @@ function AddonRow({ addon, onUpdate }: AddonRowProps) {
               />
             ) : (
               <div className="w-8 h-8 rounded bg-gray-100 border flex items-center justify-center">
-                <span className="text-xs">🎥</span>
+                <Play className="w-3 h-3" />
               </div>
             )}
             <span className="text-sm text-muted-foreground">
@@ -819,288 +836,310 @@ function AddonRow({ addon, onUpdate }: AddonRowProps) {
         </Badge>
       </TableCell>
       <TableCell className="text-right">
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogTrigger asChild>
-            <Button variant="ghost" size="sm">
-              <Pencil className="w-4 h-4 mr-1" />
-              Edit
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-[600px] text-black bg-white max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2 text-xl">
-                <Package className="w-5 h-5" />
-                Edit {addon.name}
-              </DialogTitle>
-              <p className="text-sm text-muted-foreground">
-                Update product details and availability settings
-              </p>
-            </DialogHeader>
+        <div className="flex gap-2 justify-end">
+          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+            <DialogTrigger asChild>
+              <Button variant="ghost" size="icon" title="Edit">
+                <Pencil className="w-4 h-4" />
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[600px] text-black bg-white max-h-[90vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle className="flex items-center gap-2 text-xl">
+                  <Package className="w-5 h-5" />
+                  Edit {addon.name}
+                </DialogTitle>
+                <p className="text-sm text-muted-foreground">
+                  Update product details and availability settings
+                </p>
+              </DialogHeader>
 
-            <div className="space-y-6 mt-6">
-              {/* Basic Information */}
-              <div className="space-y-4">
-                <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
-                  Basic Information
-                </h3>
-                <div className="grid gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="name" className="text-sm font-medium">
-                      Product Name *
-                    </Label>
-                    <Input
-                      id="name"
-                      value={formData.name}
-                      onChange={(e) =>
-                        setFormData({ ...formData, name: e.target.value })
-                      }
-                      className="h-10"
-                      placeholder="Enter product name"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-6 mt-6">
+                {/* Basic Information */}
+                <div className="space-y-4">
+                  <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
+                    Basic Information
+                  </h3>
+                  <div className="grid gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="price" className="text-sm font-medium">
-                        Price (₹) *
+                      <Label htmlFor="name" className="text-sm font-medium">
+                        Product Name *
                       </Label>
                       <Input
-                        id="price"
-                        type="number"
-                        step="0.01"
-                        value={formData.price}
+                        id="name"
+                        value={formData.name}
                         onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            price: parseFloat(e.target.value) || 0,
-                          })
+                          setFormData({ ...formData, name: e.target.value })
                         }
                         className="h-10"
-                        placeholder="0.00"
-                        min="0"
+                        placeholder="Enter product name"
                       />
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="stock" className="text-sm font-medium">
-                        Stock Quantity *
-                      </Label>
-                      <Input
-                        id="stock"
-                        type="number"
-                        value={formData.stock}
-                        onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            stock: parseInt(e.target.value) || 0,
-                          })
-                        }
-                        className="h-10"
-                        placeholder="0"
-                        min="0"
-                      />
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="price" className="text-sm font-medium">
+                          Price (₹) *
+                        </Label>
+                        <Input
+                          id="price"
+                          type="number"
+                          step="0.01"
+                          value={formData.price}
+                          onChange={(e) =>
+                            setFormData({
+                              ...formData,
+                              price: parseFloat(e.target.value) || 0,
+                            })
+                          }
+                          className="h-10"
+                          placeholder="0.00"
+                          min="0"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="stock" className="text-sm font-medium">
+                          Stock Quantity *
+                        </Label>
+                        <Input
+                          id="stock"
+                          type="number"
+                          value={formData.stock}
+                          onChange={(e) =>
+                            setFormData({
+                              ...formData,
+                              stock: parseInt(e.target.value) || 0,
+                            })
+                          }
+                          className="h-10"
+                          placeholder="0"
+                          min="0"
+                        />
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
 
-              {/* Status & Availability */}
-              <div className="space-y-4">
-                <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
-                  Status & Availability
-                </h3>
-                <div className="grid gap-4">
-                  <div className="space-y-2">
-                    <Label className="text-sm font-medium">Stock Status</Label>
-                    <div className="grid grid-cols-3 gap-2">
-                      {[
-                        { value: 'in_stock', label: 'In Stock', color: 'bg-green-100 text-green-800 border-green-200' },
-                        { value: 'medium', label: 'Medium', color: 'bg-yellow-100 text-yellow-800 border-yellow-200' },
-                        { value: 'low_stock', label: 'Low Stock', color: 'bg-red-100 text-red-800 border-red-200' },
-                      ].map((status) => (
-                        <button
-                          key={status.value}
-                          type="button"
-                          onClick={() => setFormData({ ...formData, stockStatus: status.value as any })}
-                          className={`px-3 py-2 text-sm font-medium rounded-md border transition-all ${
-                            formData.stockStatus === status.value
-                              ? status.color + ' ring-2 ring-offset-2 ring-blue-500'
-                              : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'
-                          }`}
-                        >
-                          {status.label}
-                        </button>
-                      ))}
+                {/* Status & Availability */}
+                <div className="space-y-4">
+                  <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
+                    Status & Availability
+                  </h3>
+                  <div className="grid gap-4">
+                    <div className="space-y-2">
+                      <Label className="text-sm font-medium">Stock Status</Label>
+                      <div className="grid grid-cols-3 gap-2">
+                        {[
+                          { value: 'in_stock', label: 'In Stock', color: 'bg-green-100 text-green-800 border-green-200' },
+                          { value: 'medium', label: 'Medium', color: 'bg-yellow-100 text-yellow-800 border-yellow-200' },
+                          { value: 'low_stock', label: 'Low Stock', color: 'bg-red-100 text-red-800 border-red-200' },
+                        ].map((status) => (
+                          <button
+                            key={status.value}
+                            type="button"
+                            onClick={() => setFormData({ ...formData, stockStatus: status.value as any })}
+                            className={`px-3 py-2 text-sm font-medium rounded-md border transition-all ${
+                              formData.stockStatus === status.value
+                                ? status.color + ' ring-2 ring-offset-2 ring-blue-500'
+                                : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'
+                            }`}
+                          >
+                            {status.label}
+                          </button>
+                        ))}
+                      </div>
                     </div>
-                  </div>
 
-                  <div className="space-y-2">
-                    <Label className="text-sm font-medium">Product Status</Label>
-                    <div className="flex gap-2">
-                      {[
-                        { value: true, label: 'Active', icon: '🟢', desc: 'Available for purchase' },
-                        { value: false, label: 'Inactive', icon: '🔴', desc: 'Hidden from store' },
-                      ].map((status) => (
-                        <button
-                          key={status.value.toString()}
-                          type="button"
-                          onClick={() => setFormData({ ...formData, isActive: status.value })}
-                          className={`flex-1 p-3 rounded-lg border-2 transition-all ${
-                            formData.isActive === status.value
-                              ? 'border-blue-500 bg-blue-50'
-                              : 'border-gray-200 bg-white hover:border-gray-300'
-                          }`}
-                        >
-                          <div className="flex items-center gap-2">
-                            <span className="text-lg">{status.icon}</span>
-                            <div className="text-left">
-                              <div className={`font-medium ${formData.isActive === status.value ? 'text-blue-900' : 'text-gray-900'}`}>
-                                {status.label}
-                              </div>
-                              <div className={`text-xs ${formData.isActive === status.value ? 'text-blue-600' : 'text-gray-500'}`}>
-                                {status.desc}
+                    <div className="space-y-2">
+                      <Label className="text-sm font-medium">Product Status</Label>
+                      <div className="flex gap-2">
+                        {[
+                          { value: true, label: 'Active', icon: CheckCircle, desc: 'Available for purchase' },
+                          { value: false, label: 'Inactive', icon: XCircle, desc: 'Hidden from store' },
+                        ].map((status) => (
+                          <button
+                            key={status.value.toString()}
+                            type="button"
+                            onClick={() => setFormData({ ...formData, isActive: status.value })}
+                            className={`flex-1 p-3 rounded-lg border-2 transition-all ${
+                              formData.isActive === status.value
+                                ? 'border-blue-500 bg-blue-50'
+                                : 'border-gray-200 bg-white hover:border-gray-300'
+                            }`}
+                          >
+                            <div className="flex items-center gap-2">
+                              <status.icon className="w-5 h-5 text-current" />
+                              <div className="text-left">
+                                <div className={`font-medium ${formData.isActive === status.value ? 'text-blue-900' : 'text-gray-900'}`}>
+                                  {status.label}
+                                </div>
+                                <div className={`text-xs ${formData.isActive === status.value ? 'text-blue-600' : 'text-gray-500'}`}>
+                                  {status.desc}
+                                </div>
                               </div>
                             </div>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Product Type (Read-only) */}
+                <div className="space-y-4">
+                  <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
+                    Product Type
+                  </h3>
+                  <div className="flex items-center gap-2 p-3 bg-gray-50 rounded-lg">
+                    <Badge variant={addon.type === 'universal' ? 'default' : 'secondary'} className="capitalize flex items-center gap-1">
+                      {addon.type === 'universal' ? (
+                        <>
+                          <Wrench className="w-3 h-3" />
+                          Universal
+                        </>
+                      ) : (
+                        <>
+                          <Target className="w-3 h-3" />
+                          Order Bump
+                        </>
+                      )}
+                    </Badge>
+                    <span className="text-sm text-gray-600">
+                      {addon.type === 'universal' ? 'Available for all signage kits' : 'Upsell product for checkout'}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Media Upload */}
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-2">
+                      <ImageIcon className="w-4 h-4 text-orange-600" />
+                      <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wide">Media Files</h3>
+                    </div>
+                    <span className="text-sm text-gray-700 bg-gray-100 px-2 py-1 rounded-md">
+                      {(formData.media || []).length}/10 files
+                    </span>
+                  </div>
+
+                  {/* Media Grid */}
+                  {(formData.media || []).length > 0 && (
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-4">
+                      {(formData.media || []).map((media, idx) => (
+                        <div key={idx} className="relative group">
+                          {media.type === 'video' ? (
+                            <video
+                              src={media.url.startsWith('http') ? media.url : `${process.env.NEXT_PUBLIC_BACKEND_URL}${media.url}`}
+                              className="w-full h-32 object-cover rounded-lg border"
+                              controls
+                            />
+                          ) : (
+                            <Image
+                              src={media.url.startsWith('http') ? media.url : `${process.env.NEXT_PUBLIC_BACKEND_URL}${media.url}`}
+                              alt={`Media ${idx + 1}`}
+                              width={200}
+                              height={128}
+                              className="w-full h-32 object-cover rounded-lg border"
+                              unoptimized={true}
+                            />
+                          )}
+                          <Button
+                            variant="destructive"
+                            size="icon"
+                            className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
+                            onClick={() => {
+                              setFormData({ ...formData, media: (formData.media || []).filter((_, i) => i !== idx) });
+                            }}
+                          >
+                            <X className="w-4 h-4" />
+                          </Button>
+                          <div className="absolute bottom-2 left-2 bg-black/70 text-white text-xs px-2 py-1 rounded">
+                            {media.type}
                           </div>
-                        </button>
+                        </div>
                       ))}
                     </div>
-                  </div>
-                </div>
-              </div>
+                  )}
 
-              {/* Product Type (Read-only) */}
-              <div className="space-y-4">
-                <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
-                  Product Type
-                </h3>
-                <div className="flex items-center gap-2 p-3 bg-gray-50 rounded-lg">
-                  <Badge variant={addon.type === 'universal' ? 'default' : 'secondary'} className="capitalize">
-                    {addon.type === 'universal' ? '🛠️ Universal' : '🎯 Order Bump'}
-                  </Badge>
-                  <span className="text-sm text-gray-600">
-                    {addon.type === 'universal' ? 'Available for all signage kits' : 'Upsell product for checkout'}
-                  </span>
-                </div>
-              </div>
-
-              {/* Media Upload */}
-              <div className="space-y-4">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-2">
-                    <ImageIcon className="w-4 h-4 text-orange-600" />
-                    <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wide">Media Files</h3>
-                  </div>
-                  <span className="text-sm text-gray-700 bg-gray-100 px-2 py-1 rounded-md">
-                    {(formData.media || []).length}/10 files
-                  </span>
-                </div>
-
-                {/* Media Grid */}
-                {(formData.media || []).length > 0 && (
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-4">
-                    {(formData.media || []).map((media, idx) => (
-                      <div key={idx} className="relative group">
-                        {media.type === 'video' ? (
-                          <video
-                            src={media.url.startsWith('http') ? media.url : `${process.env.NEXT_PUBLIC_BACKEND_URL}${media.url}`}
-                            className="w-full h-32 object-cover rounded-lg border"
-                            controls
-                          />
+                  {/* Upload Area */}
+                  {(formData.media || []).length < 10 && (
+                    <div
+                      className={`border-2 border-dashed rounded-xl p-8 text-center transition-colors cursor-pointer ${
+                        isDragOver
+                          ? 'border-primary bg-primary/5'
+                          : 'border-muted-foreground/25 bg-white hover:bg-gray-50'
+                      }`}
+                      onDragOver={handleDragOver}
+                      onDragLeave={handleDragLeave}
+                      onDrop={handleDrop}
+                      onClick={handleClick}
+                    >
+                      <div className="mx-auto w-16 h-16 bg-muted rounded-full flex items-center justify-center mb-4">
+                        {isUploading ? (
+                          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
                         ) : (
-                          <Image
-                            src={media.url.startsWith('http') ? media.url : `${process.env.NEXT_PUBLIC_BACKEND_URL}${media.url}`}
-                            alt={`Media ${idx + 1}`}
-                            width={200}
-                            height={128}
-                            className="w-full h-32 object-cover rounded-lg border"
-                            unoptimized={true}
-                          />
+                          <ImageIcon className="w-8 h-8 text-muted-foreground" />
                         )}
-                        <Button
-                          variant="destructive"
-                          size="icon"
-                          className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
-                          onClick={() => {
-                            setFormData({ ...formData, media: (formData.media || []).filter((_, i) => i !== idx) });
-                          }}
-                        >
-                          <X className="w-4 h-4" />
-                        </Button>
-                        <div className="absolute bottom-2 left-2 bg-black/70 text-white text-xs px-2 py-1 rounded">
-                          {media.type}
-                        </div>
                       </div>
-                    ))}
-                  </div>
-                )}
-
-                {/* Upload Area */}
-                {(formData.media || []).length < 10 && (
-                  <div
-                    className={`border-2 border-dashed rounded-xl p-8 text-center transition-colors cursor-pointer ${
-                      isDragOver
-                        ? 'border-primary bg-primary/5'
-                        : 'border-muted-foreground/25 bg-white hover:bg-gray-50'
-                    }`}
-                    onDragOver={handleDragOver}
-                    onDragLeave={handleDragLeave}
-                    onDrop={handleDrop}
-                    onClick={handleClick}
-                  >
-                    <div className="mx-auto w-16 h-16 bg-muted rounded-full flex items-center justify-center mb-4">
-                      {isUploading ? (
-                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-                      ) : (
-                        <ImageIcon className="w-8 h-8 text-muted-foreground" />
-                      )}
+                      <p className="text-base font-medium text-gray-900 mb-1">
+                        {isUploading ? 'Uploading...' : 'Add media files'}
+                      </p>
+                      <p className="text-sm text-gray-600 mb-2">
+                        Click to browse or drag and drop your files here
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        Supports images (PNG, JPG, WEBP) and videos (MP4, WebM, OGG) up to 80MB each
+                      </p>
                     </div>
-                    <p className="text-base font-medium text-gray-900 mb-1">
-                      {isUploading ? 'Uploading...' : 'Add media files'}
-                    </p>
-                    <p className="text-sm text-gray-600 mb-2">
-                      Click to browse or drag and drop your files here
-                    </p>
-                    <p className="text-xs text-gray-500">
-                      Supports images (PNG, JPG, WEBP) and videos (MP4, WebM, OGG) up to 80MB each
-                    </p>
-                  </div>
-                )}
+                  )}
 
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/jpeg,image/jpg,image/png,image/webp,video/mp4,video/webm,video/ogg"
-                  multiple
-                  onChange={handleFileInputChange}
-                  className="hidden"
-                />
-              </div>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/jpeg,image/jpg,image/png,image/webp,video/mp4,video/webm,video/ogg"
+                    multiple
+                    onChange={handleFileInputChange}
+                    className="hidden"
+                  />
+                </div>
 
-              {/* Action Buttons */}
-              <div className="flex gap-3 pt-4 border-t">
-                <Button
-                  variant="outline"
-                  className="flex-1"
-                  onClick={() => setFormData({
-                    ...addon,
-                    isActive: addon.isActive ?? true,
-                  })}
-                >
-                  Reset Changes
-                </Button>
-                <Button
-                  className="flex-1"
-                  onClick={() => {
-                    console.log("Sending formData:", formData);
-                    onUpdate(formData, () => setIsDialogOpen(false));
-                  }}
-                >
-                  Save Changes
-                </Button>
+                {/* Action Buttons */}
+                <div className="flex gap-3 pt-4 border-t">
+                  <Button
+                    variant="outline"
+                    className="flex-1"
+                    onClick={() => setFormData({
+                      ...addon,
+                      isActive: addon.isActive ?? true,
+                    })}
+                  >
+                    Reset Changes
+                  </Button>
+                  <Button
+                    className="flex-1"
+                    onClick={() => {
+                      console.log("Sending formData:", formData);
+                      onUpdate(formData, () => setIsDialogOpen(false));
+                    }}
+                  >
+                    Save Changes
+                  </Button>
+                </div>
               </div>
-            </div>
-          </DialogContent>
-        </Dialog>
+            </DialogContent>
+          </Dialog>
+
+          {onDelete && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => onDelete(addon.id, addon.name)}
+              className="text-destructive hover:text-destructive hover:bg-destructive/10"
+            >
+              <Trash2 className="w-4 h-4" />
+            </Button>
+          )}
+        </div>
       </TableCell>
     </TableRow>
   );

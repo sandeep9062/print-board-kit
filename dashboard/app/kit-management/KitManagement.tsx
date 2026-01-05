@@ -27,8 +27,9 @@ function AddCategoryForm({ onClose }: { onClose: () => void }) {
   const [formData, setFormData] = useState({
     name: '',
     industry: '',
-    basePrice: 4199.16,
-    premiumSurcharge: 1260.00,
+    stickerkit_price: 1400.16,
+    standardkit_price: 1680.19,
+    premiumkit_price: 1932.22,
     signs: [] as any[],
     media: [] as { type: string; url: string }[],
     isActive: true,
@@ -222,24 +223,34 @@ function AddCategoryForm({ onClose }: { onClose: () => void }) {
             </div>
             <h3 className="font-semibold text-base">Pricing Configuration</h3>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="space-y-2">
-              <Label className="text-sm font-medium">Base Price (₹)</Label>
+              <Label className="text-sm font-medium">Sticker Kit Price (₹)</Label>
               <Input
                 type="number"
                 step="0.01"
-                value={formData.basePrice}
-                onChange={(e) => setFormData({ ...formData, basePrice: parseFloat(e.target.value) || 0 })}
+                value={formData.stickerkit_price}
+                onChange={(e) => setFormData({ ...formData, stickerkit_price: parseFloat(e.target.value) || 0 })}
                 className="h-11"
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-sm font-medium">Premium Surcharge (₹)</Label>
+              <Label className="text-sm font-medium">Standard Kit Price (₹)</Label>
               <Input
                 type="number"
                 step="0.01"
-                value={formData.premiumSurcharge}
-                onChange={(e) => setFormData({ ...formData, premiumSurcharge: parseFloat(e.target.value) || 0 })}
+                value={formData.standardkit_price}
+                onChange={(e) => setFormData({ ...formData, standardkit_price: parseFloat(e.target.value) || 0 })}
+                className="h-11"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Premium Kit Price (₹)</Label>
+              <Input
+                type="number"
+                step="0.01"
+                value={formData.premiumkit_price}
+                onChange={(e) => setFormData({ ...formData, premiumkit_price: parseFloat(e.target.value) || 0 })}
                 className="h-11"
               />
             </div>
