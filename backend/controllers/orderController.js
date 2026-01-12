@@ -256,6 +256,25 @@ const orderController = {
       `;
       await client.query(paymentQuery, [dbOrderId, rzpOrder.id, totalAmount]);
 
+      // D. Fetch addons details for the response
+      let selectedAddons = [];
+      if (addOnQuantities && Object.keys(addOnQuantities).length > 0) {
+        const addonIds = Object.keys(addOnQuantities);
+        const addonsQuery = `SELECT id, name, price FROM addons WHERE id = ANY($1::int[])`;
+        const addonsResult = await client.query(addonsQuery, [addonIds]);
+        const addonMap = {};
+        addonsResult.rows.forEach(addon => {
+          addonMap[addon.id] = addon;
+        });
+
+        selectedAddons = Object.entries(addOnQuantities).map(([id, quantity]) => ({
+          id: parseInt(id),
+          name: addonMap[id]?.name || `Addon ${id}`,
+          price: addonMap[id]?.price || 0,
+          quantity: quantity
+        }));
+      }
+
       await client.query('COMMIT'); // Save changes to both tables
 
       res.status(201).json({
@@ -263,7 +282,8 @@ const orderController = {
         orderId: dbOrderId,
         razorpay_order_id: rzpOrder.id,
         amount: rzpOrder.amount,
-        key_id: process.env.RAZORPAY_KEY_ID
+        key_id: process.env.RAZORPAY_KEY_ID,
+        addons: selectedAddons
       });
     } catch (error) {
       await client.query('ROLLBACK'); // Undo everything if it fails

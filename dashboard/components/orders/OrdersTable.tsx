@@ -48,6 +48,11 @@ export function OrdersTable() {
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [paymentStatusFilter, setPaymentStatusFilter] = useState<string>("all");
   const { data: orders = [], isLoading, error } = useGetOrdersQuery();
+
+
+  //console.log(orders,"check-orders")
+
+  
   const [deleteOrder] = useDeleteOrderMutation();
   const [updateOrder] = useUpdateOrderMutation();
 

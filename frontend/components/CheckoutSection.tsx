@@ -568,6 +568,14 @@ export const CheckoutSection = ({
                           orderBumpSelections: orderBumpSelections,
                         }}
                         onValidation={() => {
+                          if (cart.length === 0) {
+                            toast({
+                              title: "No Kit Selected",
+                              description: "Please select at least one kit before proceeding with payment.",
+                              variant: "destructive"
+                            });
+                            return false;
+                          }
                           if (!isShippingFormComplete()) {
                             toast({
                               title: "Shipping Information Required",
