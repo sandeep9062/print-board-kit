@@ -1,8 +1,11 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, ShoppingBag, Package, Plus, CreditCard, Monitor } from 'lucide-react';
+import { Menu, X, ShoppingBag, Package, Plus, CreditCard, Monitor, User, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import Link from 'next/link';
+import { useAuth } from '@/app/auth/auth-client';
+import Profile from './Profile';
 
 interface HeaderProps {
   grandTotal: number;
@@ -11,6 +14,7 @@ interface HeaderProps {
 export const Header = ({ grandTotal }: HeaderProps) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { user, signOut } = useAuth();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -98,8 +102,34 @@ export const Header = ({ grandTotal }: HeaderProps) => {
             })}
           </nav>
 
-          {/* Cart Button */}
+          {/* Cart and Auth Buttons */}
           <div className="flex items-center gap-4">
+            {user ? (
+              <motion.div
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                className="hidden sm:flex"
+              >
+                 <Profile user/>
+              </motion.div>
+            ) : (
+              <motion.div
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                className="hidden sm:flex"
+              >
+                <Link href="/auth">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="shadow-md hover:shadow-lg transition-all duration-300 font-semibold"
+                  >
+                    <User className="w-4 h-4" />
+                    Login
+                  </Button>
+                </Link>
+              </motion.div>
+            )}
             <motion.div
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
@@ -172,8 +202,22 @@ export const Header = ({ grandTotal }: HeaderProps) => {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3 }}
-                className="pt-4 border-t border-border"
+                className="pt-4 border-t border-border space-y-3"
               >
+                {user ? (
+                 <Profile user/>
+                ) : (
+                  <Link href="/auth" className="block">
+                    <Button
+                      variant="outline"
+                      size="lg"
+                      className="w-full shadow-lg hover:shadow-xl transition-all duration-300"
+                    >
+                      <User className="w-5 h-5" />
+                      Login / Sign Up
+                    </Button>
+                  </Link>
+                )}
                 <Button
                   variant="accent"
                   size="lg"
