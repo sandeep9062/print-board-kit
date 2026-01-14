@@ -9,6 +9,7 @@ import orderRoutes from "./routes/orderRoutes.js";
 import categoryRoutes from "./routes/categoryRoutes.js";
 import addonRoutes from "./routes/addonRoutes.js";
 import analyticsRoutes from "./routes/analyticsRoutes.js";
+import authRoutes from "./routes/authRoutes.js";
 import paymentRoutes from "./routes/payment.js";
 import errorHandler from "./middleware/errorHandler.js";
 
@@ -35,6 +36,9 @@ app.use(express.urlencoded({ extended: true })); // Helps with form-data parsing
 
 // Better Auth handler (Place BEFORE express.json())
 app.use("/api/auth", toNodeHandler(auth));
+
+// Custom auth routes (additional endpoints)
+app.use("/api/auth", authRoutes);
 
 // Example protected route
 app.get("/api/protected", async (req, res) => {

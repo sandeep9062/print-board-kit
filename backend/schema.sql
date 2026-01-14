@@ -180,6 +180,10 @@ CREATE TABLE "user" (
     email TEXT NOT NULL UNIQUE,
     email_verified BOOLEAN NOT NULL DEFAULT FALSE,
     image TEXT,
+    phone TEXT,
+    address TEXT,
+    city TEXT,
+    pincode TEXT,
     created_at TIMESTAMP NOT NULL,
     updated_at TIMESTAMP NOT NULL
 );

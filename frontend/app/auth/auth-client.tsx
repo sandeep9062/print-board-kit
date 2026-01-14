@@ -11,7 +11,8 @@ export const useAuth = () => {
     session: authClient.useSession().data,
     isLoading: authClient.useSession().isPending,
     signOut: () => authClient.signOut(),
-    updateUser: (data: { name?: string; image?: string }) => authClient.updateUser(data),
+    updateUser: (data: { name?: string; image?: string; phone?: string; address?: string; city?: string; pincode?: string }) => authClient.updateUser(data),
+
     signIn: {
       email: (data: { email: string; password: string; callbackURL?: string }) =>
         authClient.signIn.email(data),

@@ -19,6 +19,13 @@ const ProfileComponent = ({ user }: { user?: any }) => {
     await signOut();
   };
 
+
+
+
+  const handleMyOrders = () => {
+    router.push("/my-orders");
+  };
+
   const handleSettings = () => {
     router.push("/settings");
   };
@@ -83,7 +90,11 @@ const ProfileComponent = ({ user }: { user?: any }) => {
 
           <div className="py-1">
             {/* My Orders */}
-            <button className="w-full flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 transition-colors">
+            <button 
+            
+                onClick={handleMyOrders}
+            
+            className="w-full flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 transition-colors">
               <Package size={18} />
               My Orders
             </button>
