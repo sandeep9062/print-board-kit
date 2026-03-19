@@ -1,0 +1,358 @@
+# SignKit Project Documentation
+
+## Overview
+
+SignKit is a comprehensive digital signage management platform built with modern web technologies. The application provides a complete solution for ordering custom signage kits with multiple material options, add-ons, and order bumps. It includes a customer-facing frontend, an admin dashboard, and a robust backend API.
+
+## Project Structure
+
+### 1. Frontend (Customer Portal)
+**Location**: `/frontend/`
+**Technology**: Next.js 16.1.1 with React 19.2.3
+
+**Key Features**:
+- Customer registration and authentication
+- Interactive kit selection interface
+- Material and sign customization
+- Add-ons and order bumps management
+- Shopping cart functionality
+- Secure payment processing via Razorpay
+- Order tracking and history
+
+**Key Components**:
+- `HeroSection`: Landing page hero with call-to-action
+- `KitSelector`: Main product selection interface
+- `AddOnsSection`: Additional product options
+- `CheckoutSection`: Order review and payment
+- `AuthForm`: User authentication
+- `PaymentButton`: Razorpay integration
+
+**State Management**: Redux Toolkit with custom hooks
+**Styling**: Tailwind CSS with Radix UI components
+**Form Handling**: React Hook Form with Zod validation
+**Authentication**: Better Auth for Next.js
+
+### 2. Dashboard (Admin Portal)
+**Location**: `/dashboard/`
+**Technology**: Next.js 16.1.1 with React 19.2.3
+
+**Key Features**:
+- Order management and tracking
+- Analytics and reporting
+- Kit and material inventory management
+- Add-on inventory management
+- User management
+- Sales analytics dashboard
+
+**Key Components**:
+- `DashboardLayout`: Main admin interface layout
+- `Orders`: Order management table and details
+- `KitManagement`: Product catalog management
+- `AddonInventory`: Add-on stock management
+- `Analytics`: Sales and performance metrics
+
+**State Management**: Redux Toolkit
+**Styling**: Tailwind CSS with Radix UI components
+**Charts**: Recharts for data visualization
+
+### 3. Backend API
+**Location**: `/backend/`
+**Technology**: Node.js with Express 5.2.1
+
+**Key Features**:
+- RESTful API endpoints
+- User authentication and authorization
+- Order processing and management
+- Payment integration with Razorpay
+- File upload handling (Cloudinary)
+- Database management with PostgreSQL
+- CORS and security middleware
+
+**Key Routes**:
+- `/api/auth`: Authentication endpoints
+- `/api/orders`: Order management
+- `/api/categories`: Product categories
+- `/api/addons`: Add-on inventory
+- `/api/analytics`: Sales analytics
+- `/api/payment`: Payment processing
+
+**Database**: PostgreSQL with Drizzle ORM
+**Authentication**: Better Auth with JWT
+**File Storage**: Cloudinary for media uploads
+**Security**: bcryptjs for password hashing
+
+## Technologies Used
+
+### Frontend Technologies
+- **Framework**: Next.js 16.1.1 (React 19.2.3)
+- **State Management**: Redux Toolkit, React Redux
+- **Styling**: Tailwind CSS, Radix UI
+- **Forms**: React Hook Form, Zod validation
+- **Authentication**: Better Auth
+- **Charts**: Recharts
+- **UI Components**: Radix UI primitives
+- **Icons**: Lucide React
+- **Animations**: Framer Motion
+- **Toast Notifications**: Sonner
+- **Date Handling**: React Day Picker
+
+### Dashboard Technologies
+- **Framework**: Next.js 16.1.1 (React 19.2.3)
+- **State Management**: Redux Toolkit, React Redux
+- **Styling**: Tailwind CSS, Radix UI
+- **Charts**: Recharts
+- **UI Components**: Radix UI primitives
+- **Icons**: Lucide React
+- **Toast Notifications**: Sonner
+- **Date Handling**: date-fns
+
+### Backend Technologies
+- **Runtime**: Node.js with ES Modules
+- **Framework**: Express 5.2.1
+- **Database**: PostgreSQL with Drizzle ORM
+- **Authentication**: Better Auth, JWT
+- **File Upload**: Multer, Cloudinary
+- **Payment**: Razorpay SDK
+- **Security**: bcryptjs, CORS
+- **Logging**: Morgan
+- **Validation**: Zod
+- **HTTP Client**: Axios
+
+### Database Schema
+The application uses PostgreSQL with the following main tables:
+
+1. **users**: Customer and admin user data
+2. **categories**: Signage kit categories (Restaurant, Retail, Office, Medical)
+3. **category_signs**: Individual signs within each category
+4. **addons**: Additional products and order bumps
+5. **orders**: Customer orders with JSON order data
+6. **payments**: Payment transaction records
+7. **sessions**: Authentication sessions
+8. **accounts**: OAuth account linking
+
+## Key Features
+
+### Customer Portal Features
+1. **User Authentication**
+   - Email/password registration
+   - Secure login/logout
+   - Session management
+
+2. **Product Selection**
+   - Category-based kit selection
+   - Material options (Sticker, Standard, Premium)
+   - Custom sign text input
+   - Real-time price calculation
+
+3. **Add-ons and Order Bumps**
+   - Universal add-ons (mounting strips, anchors, etc.)
+   - Order bumps (upsell items)
+   - Stock status tracking
+   - Dynamic pricing
+
+4. **Shopping Cart**
+   - Real-time cart updates
+   - Quantity management
+   - Price calculations
+   - Order summary
+
+5. **Payment Processing**
+   - Razorpay integration
+   - Secure payment flow
+   - Order confirmation
+   - Payment status tracking
+
+6. **Order Management**
+   - Order history
+   - Order status tracking
+   - Customer details management
+
+### Admin Dashboard Features
+1. **Order Management**
+   - Order list with filtering
+   - Order details view
+   - Status updates (Pending, In-Progress, Shipped, Delivered)
+   - Customer information
+
+2. **Inventory Management**
+   - Add-on stock tracking
+   - Stock level monitoring
+   - Low stock alerts
+   - Inventory updates
+
+3. **Product Management**
+   - Kit category management
+   - Sign text management
+   - Price configuration
+   - Media upload (images/videos)
+
+4. **Analytics**
+   - Sales performance metrics
+   - Order volume tracking
+   - Revenue analytics
+   - Customer insights
+
+## Installation and Setup
+
+### Prerequisites
+- Node.js (v18 or higher)
+- PostgreSQL database
+- Cloudinary account (for file uploads)
+- Razorpay account (for payments)
+
+### Backend Setup
+1. Navigate to `/backend/` directory
+2. Install dependencies: `npm install`
+3. Set up environment variables in `.env`:
+   ```
+   PORT=5000
+   DATABASE_URL="postgresql://user:password@localhost:5432/signkit"
+   CLOUDINARY_URL="your_cloudinary_url"
+   RAZORPAY_KEY_ID="your_razorpay_key"
+   RAZORPAY_KEY_SECRET="your_razorpay_secret"
+   ```
+4. Run database migrations: `node text-db.js`
+5. Start server: `npm run dev`
+
+### Frontend Setup
+1. Navigate to `/frontend/` directory
+2. Install dependencies: `npm install`
+3. Start development server: `npm run dev`
+4. Access at `http://localhost:3000`
+
+### Dashboard Setup
+1. Navigate to `/dashboard/` directory
+2. Install dependencies: `npm install`
+3. Start development server: `npm run dev`
+4. Access at `http://localhost:3001`
+
+## API Endpoints
+
+### Authentication
+- `POST /api/auth/register` - User registration
+- `POST /api/auth/login` - User login
+- `POST /api/auth/logout` - User logout
+- `GET /api/auth/me` - Get current user
+
+### Orders
+- `GET /api/orders` - Get user orders
+- `GET /api/orders/:id` - Get order details
+- `POST /api/orders` - Create new order
+- `PUT /api/orders/:id/status` - Update order status
+
+### Categories
+- `GET /api/categories` - Get all categories
+- `GET /api/categories/:id` - Get category details
+- `POST /api/categories` - Create category (admin)
+- `PUT /api/categories/:id` - Update category (admin)
+
+### Add-ons
+- `GET /api/addons` - Get available add-ons
+- `POST /api/addons` - Create add-on (admin)
+- `PUT /api/addons/:id` - Update add-on (admin)
+
+### Analytics
+- `GET /api/analytics/sales` - Sales analytics
+- `GET /api/analytics/orders` - Order analytics
+- `GET /api/analytics/inventory` - Inventory analytics
+
+### Payment
+- `POST /api/payment/create-order` - Create Razorpay order
+- `POST /api/payment/verify-payment` - Verify payment
+
+## File Structure
+
+```
+signkit/
+├── frontend/              # Customer-facing application
+│   ├── app/              # Next.js app directory
+│   ├── components/       # React components
+│   ├── hooks/           # Custom hooks
+│   ├── lib/             # Utility functions
+│   └── public/          # Static assets
+├── dashboard/            # Admin dashboard
+│   ├── app/             # Next.js app directory
+│   ├── components/      # Admin components
+│   ├── features/        # Redux slices
+│   └── public/          # Static assets
+├── backend/             # API server
+│   ├── config/          # Configuration files
+│   ├── controllers/     # Route controllers
+│   ├── middleware/      # Express middleware
+│   ├── routes/          # API routes
+│   ├── utils/           # Utility functions
+│   └── public/uploads/  # File uploads
+└── README.md            # Project documentation
+```
+
+## Development Workflow
+
+1. **Code Style**: ESLint and Prettier configured
+2. **Type Safety**: TypeScript throughout
+3. **State Management**: Redux Toolkit with RTK Query
+4. **Component Library**: Radix UI for accessible components
+5. **Styling**: Tailwind CSS with custom configuration
+6. **Testing**: Ready for Jest/Vitest integration
+
+## Security Features
+
+- JWT-based authentication
+- Password hashing with bcryptjs
+- CORS configuration
+- Input validation with Zod
+- Secure file upload handling
+- Session management
+- Rate limiting ready for implementation
+
+## Performance Optimizations
+
+- Next.js built-in optimizations
+- Image optimization with Cloudinary
+- Redux state management
+- Lazy loading components
+- Database indexing
+- Caching strategies ready
+
+## Deployment
+
+The application is designed for deployment on modern cloud platforms:
+
+- **Frontend**: Vercel, Netlify, or any Node.js hosting
+- **Backend**: Heroku, AWS, DigitalOcean, or similar
+- **Database**: PostgreSQL on cloud providers
+- **Storage**: Cloudinary for media files
+- **Environment**: Docker support ready
+
+## Future Enhancements
+
+Potential features for future development:
+- Mobile app (React Native)
+- Advanced analytics and reporting
+- Multi-language support
+- Advanced inventory management
+- Customer support integration
+- Marketing automation
+- Advanced customization options
+
+## Support and Maintenance
+
+- Regular dependency updates
+- Security patches and monitoring
+- Performance monitoring
+- Database backups
+- Error tracking and logging
+- User support system
+
+## License
+
+This project is proprietary software. Please refer to the license file for detailed information.
+
+## Contact
+
+For support and inquiries, please contact the development team.
+
+---
+
+**Last Updated**: March 2026
+**Version**: 1.0.0
+**Status**: Production Ready

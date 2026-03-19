@@ -171,6 +171,12 @@ ALTER TABLE categories DROP COLUMN IF EXISTS premium_surcharge;
 ALTER TABLE category_signs DROP COLUMN IF EXISTS base_price;
 ALTER TABLE category_signs DROP COLUMN IF EXISTS premium_surcharge;
 
+-- Add missing columns to user table for Better Auth
+ALTER TABLE "user" ADD COLUMN IF NOT EXISTS phone TEXT;
+ALTER TABLE "user" ADD COLUMN IF NOT EXISTS address TEXT;
+ALTER TABLE "user" ADD COLUMN IF NOT EXISTS city TEXT;
+ALTER TABLE "user" ADD COLUMN IF NOT EXISTS pincode TEXT;
+
 
 
 
